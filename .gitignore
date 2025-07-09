@@ -1,2 +1,5 @@
 /wandb
 /ckpt
+__pycache__
+*.pyc
+optical-eval/optical-transformer/
