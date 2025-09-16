@@ -21,14 +21,13 @@ import random
 import sys
 from dataclasses import dataclass, field
 from typing import Optional
-import yaml
 
 import datasets
 import evaluate
 import numpy as np
-from datasets import load_dataset
-
 import transformers
+import yaml
+from datasets import load_dataset
 from transformers import (
     AutoConfig,
     AutoModelForSequenceClassification,
@@ -46,7 +45,7 @@ from transformers.trainer_utils import get_last_checkpoint
 from transformers.utils import check_min_version, send_example_telemetry
 from transformers.utils.versions import require_version
 
-from new_compute.optical.optical_transformers import transform_roberta
+from new_compute.optical.ot_roberta import transform_roberta
 
 # Will error if the minimal version of Transformers is not installed. Remove at your own risks.
 # check_min_version("4.52.0.dev0")
@@ -181,9 +180,9 @@ class DataTrainingArguments:
                 "json",
             ], "`train_file` should be a csv or a json file."
             validation_extension = self.validation_file.split(".")[-1]
-            assert (
-                validation_extension == train_extension
-            ), "`validation_file` should have the same extension (csv or json) as `train_file`."
+            assert validation_extension == train_extension, (
+                "`validation_file` should have the same extension (csv or json) as `train_file`."
+            )
 
 
 @dataclass
@@ -382,9 +381,9 @@ def main():
             if data_args.test_file is not None:
                 train_extension = data_args.train_file.split(".")[-1]
                 test_extension = data_args.test_file.split(".")[-1]
-                assert (
-                    test_extension == train_extension
-                ), "`test_file` should have the same extension (csv or json) as `train_file`."
+                assert test_extension == train_extension, (
+                    "`test_file` should have the same extension (csv or json) as `train_file`."
+                )
                 data_files["test"] = data_args.test_file
             else:
                 raise ValueError(

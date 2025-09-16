@@ -1,0 +1,9 @@
+torch
+transformers==4.53.1
+datasets
+wandb
+scipy
+scikit-learn
+mase-triton
+evaluate
+accelerate
