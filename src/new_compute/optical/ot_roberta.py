@@ -1,22 +1,19 @@
-from typing import Optional, Tuple
 import math
 from collections import namedtuple
+from typing import Optional, Tuple
 
 import torch
-from torch import nn
-from torch import Tensor
-
-from transformers.models.roberta.modeling_roberta import (
-    RobertaAttention,
-    RobertaSelfAttention,
-    RobertaForSequenceClassification,
-    RobertaLayer,
-)
-
 from mase_triton.optical_compute import OpticalTransformerFunctions as OTFunctions
 from mase_triton.optical_compute.layers import OpticalTransformerLinear as OTLinear
 from mase_triton.optical_compute.layers import optical_transformer_update_qstats
-from mase_triton.utils.torch_module import set_layer_by_name, get_layer_name
+from mase_triton.utils.torch_module import get_layer_name, set_layer_by_name
+from torch import Tensor, nn
+from transformers.models.roberta.modeling_roberta import (
+    RobertaAttention,
+    RobertaForSequenceClassification,
+    RobertaLayer,
+    RobertaSelfAttention,
+)
 
 FakeModelArgs = namedtuple(
     "FakeModelArgs",
@@ -32,7 +29,6 @@ FakeModelArgs = namedtuple(
 
 
 class OTRobertaSelfAttention(torch.nn.Module):
-
     def __init__(
         self,
         config,
@@ -370,9 +366,9 @@ def transform_roberta(
         roberta_layer: RobertaLayer
 
         self_attn = roberta_layer.attention.self
-        assert isinstance(
-            self_attn, RobertaSelfAttention
-        ), f"{get_layer_name(self_attn)} is not RobertaSelfAttention, pass '_attn_implementation='eager'"
+        assert isinstance(self_attn, RobertaSelfAttention), (
+            f"{get_layer_name(self_attn)} is not RobertaSelfAttention, pass '_attn_implementation='eager'"
+        )
 
         new_self_attn = OTRobertaSelfAttention.from_pretrained(
             self_attn,
@@ -384,9 +380,9 @@ def transform_roberta(
         if hasattr(roberta_layer, "crossattention"):
             cross_attn: RobertaAttention = roberta_layer.crossattention
             cross_attn_self = cross_attn.self
-            assert isinstance(
-                cross_attn_self, RobertaSelfAttention
-            ), f"{get_layer_name(cross_attn_self)} is not RobertaSelfAttention, pass '_attn_implementation='eager'"
+            assert isinstance(cross_attn_self, RobertaSelfAttention), (
+                f"{get_layer_name(cross_attn_self)} is not RobertaSelfAttention, pass '_attn_implementation='eager'"
+            )
             new_cross_attn = OTRobertaSelfAttention.from_pretrained(
                 cross_attn_self,
                 **attn_config,

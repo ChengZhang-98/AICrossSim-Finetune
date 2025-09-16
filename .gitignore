@@ -3,3 +3,6 @@
 __pycache__
 *.pyc
 optical-eval/optical-transformer/
+.venv/
+wandb/
+output/
